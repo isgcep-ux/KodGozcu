@@ -1,0 +1,72 @@
+name: Build downloads
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: web
+            os: ubuntu-latest
+          - target: linux
+            os: ubuntu-latest
+          - target: apk
+            os: ubuntu-latest
+          - target: windows
+            os: windows-latest
+          - target: macos
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.target == 'apk' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build bağımlılıkları
+        run: python -m pip install --upgrade pip flet flet-cli
+      - name: Derle
+        shell: bash
+        run: |
+          flet build ${{ matrix.target }} \
+            --module-name app \
+            --project kodlayici-sohbet \
+            --product "Kodlayıcı Sohbet" \
+            --python-version 3.13 \
+            --no-compile-app \
+            --no-compile-packages \
+            --yes \
+            --no-rich-output
+      - name: Paketle
+        shell: bash
+        run: |
+          mkdir -p out
+          tar -czf "out/kodgozcu-${{ matrix.target }}.tar.gz" -C "build/${{ matrix.target }}" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kodgozcu-${{ matrix.target }}
+          path: out/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: KodGözcü indirmeleri
+          files: artifacts/*.tar.gz
