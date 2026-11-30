@@ -34,6 +34,11 @@ jobs:
           python-version: '3.13'
       - name: Build bağımlılıkları
         run: python -m pip install --upgrade pip flet flet-cli
+      - name: Linux GTK bağımlılıkları
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev
       - name: Derle
         shell: bash
         run: |
