@@ -1,0 +1,57 @@
+# KodGozcu
+
+Kod inceleme yardımcıları (Türkçe). Verilen dosyayı veya `git diff` çıktısını inceleyip bug / güvenlik / performans / kalite notları çıkarır.
+
+## Seçenekler
+
+| Script | Sağlayıcı | Gereken |
+|---|---|---|
+| `kodgozcu_ollama.py` | Ollama (yerel, ücretsiz) | Ollama kurulu + model |
+| `kodgozcu_claude.py` | Anthropic Claude | `ANTHROPIC_API_KEY` |
+| `kodgozcu_grok.py` | xAI Grok (OpenAI uyumlu) | `XAI_API_KEY` |
+| `kodgozcu_tts.py` | ElevenLabs TTS | `ELEVENLABS_API_KEY` |
+
+## Ollama (önerilen / yerel)
+
+1. [Ollama](https://ollama.com) kurun.
+2. Model indirin:
+   ```bash
+   ollama pull qwen2.5-coder:7b
+   ```
+3. Çalıştırın:
+   ```bash
+   python kodgozcu_ollama.py path/to/file.py
+   git diff | python kodgozcu_ollama.py --diff
+   ```
+
+Ortam değişkenleri (opsiyonel):
+- `OLLAMA_HOST` (varsayılan: `http://localhost:11434`)
+- `OLLAMA_MODEL` (varsayılan: `qwen2.5-coder:7b`)
+
+## VS Code
+
+Repo içinde `.vscode/tasks.json` hazır.
+
+- `Ctrl+Shift+P` → **Tasks: Run Task**
+  - **KodGozcu (Ollama): Aktif dosyayı incele** (açık dosyayı inceler)
+  - **KodGozcu (Ollama): Git diff incele**
+  - **KodGozcu (Ollama): Staged diff incele**
+
+> Önce Ollama’nın çalıştığından emin olun (`ollama serve` / masaüstü uygulaması).
+
+## Diğer sağlayıcılar
+
+```bash
+# Claude
+export ANTHROPIC_API_KEY=...
+python kodgozcu_claude.py app.py
+
+# Grok (xAI)
+export XAI_API_KEY=...
+python kodgozcu_grok.py app.py
+```
+
+## Web / deneysel
+
+- `server.py` + `index.html` / `app.js`: basit web arayüzü.
+- `qwen4-webgpu/`: tarayıcıda WebGPU ile Qwen4 deneyi (bkz. `qwen4-webgpu/README.md`).
