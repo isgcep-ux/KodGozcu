@@ -13,10 +13,10 @@ Kod inceleme yardımcıları (Türkçe). Verilen dosyayı veya `git diff` çıkt
 
 ## Ollama (önerilen / yerel)
 
-1. [Ollama](https://ollama.com) kurun.
-2. Model indirin:
+1. [Ollama](https://ollama.com) kurun (Windows: https://ollama.com/download/windows, token gerekmez).
+2. Model indirin (hafif, kasma yapmaz):
    ```bash
-   ollama pull qwen2.5-coder:7b
+   ollama pull qwen2.5-coder:1.5b
    ```
 3. Çalıştırın:
    ```bash
@@ -26,7 +26,7 @@ Kod inceleme yardımcıları (Türkçe). Verilen dosyayı veya `git diff` çıkt
 
 Ortam değişkenleri (opsiyonel):
 - `OLLAMA_HOST` (varsayılan: `http://localhost:11434`)
-- `OLLAMA_MODEL` (varsayılan: `qwen2.5-coder:7b`)
+- `OLLAMA_MODEL` (varsayılan: `qwen2.5-coder:1.5b`; daha güçlü ama ağır: `qwen2.5-coder:3b` / `7b`)
 
 ## VS Code
 

@@ -2,13 +2,13 @@
 """
 KodGözcü (Ollama - yerel model) - tek dosya
 Kullanım:
-  ollama pull qwen2.5-coder:7b
+  ollama pull qwen2.5-coder:1.5b
   python3 kodgozcu_ollama.py path/to/file.py
   git diff | python3 kodgozcu_ollama.py --diff
 
 Ortam değişkenleri:
   OLLAMA_HOST  (varsayılan: http://localhost:11434)
-  OLLAMA_MODEL (varsayılan: qwen2.5-coder:7b)
+  OLLAMA_MODEL (varsayılan: qwen2.5-coder:1.5b)
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def main() -> int:
     args = ap.parse_args()
 
     host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-    model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:1.5b")
 
     content = read_input(args.file, args.diff).strip()
     if not content:

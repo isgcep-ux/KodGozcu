@@ -9,6 +9,11 @@
         "${workspaceFolder}/kodgozcu_ollama.py",
         "${file}"
       ],
+      "options": {
+        "env": {
+          "OLLAMA_MODEL": "qwen2.5-coder:1.5b"
+        }
+      },
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
