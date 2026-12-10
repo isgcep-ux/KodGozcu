@@ -20,6 +20,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Windows konsolunda emoji/unicode yazdırma hatasını önle
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 SYSTEM = (
     "Sen kıdemli bir yazılım mühendisi ve güvenlik incelemecisin. "
