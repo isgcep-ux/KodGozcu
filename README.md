@@ -9,6 +9,7 @@ Kod inceleme yardımcıları (Türkçe). Verilen dosyayı veya `git diff` çıkt
 | `kodgozcu_ollama.py` | Ollama (yerel, ücretsiz) | Ollama kurulu + model |
 | `kodgozcu_claude.py` | Anthropic Claude | `ANTHROPIC_API_KEY` |
 | `kodgozcu_grok.py` | xAI Grok (OpenAI uyumlu) | `XAI_API_KEY` |
+| `kodgozcu_gemini.py` | Google Gemini (OpenAI uyumlu) | `GEMINI_API_KEY` |
 | `kodgozcu_tts.py` | ElevenLabs TTS | `ELEVENLABS_API_KEY` |
 
 ## Ollama (önerilen / yerel)
@@ -49,6 +50,18 @@ python kodgozcu_claude.py app.py
 # Grok (xAI)
 export XAI_API_KEY=...
 python kodgozcu_grok.py app.py
+
+# Gemini (Google)
+export GEMINI_API_KEY=...
+python kodgozcu_gemini.py app.py
+```
+
+Hepsi tek girişten de çağrılabilir:
+
+```bash
+python KodGozcu_all.py review-grok app.py
+python KodGozcu_all.py review-gemini app.py
+python KodGozcu_all.py review-claude --diff < diff.txt
 ```
 
 ## Web / deneysel

@@ -3,12 +3,15 @@
 KodGözcü All-in-One (CLI)
 Alt komutlar:
   review-grok   : xAI Grok (OpenAI-uyumlu) ile dosya/diff incele
+  review-gemini : Google Gemini (OpenAI-uyumlu) ile dosya/diff incele
   review-claude : Anthropic Claude ile dosya/diff incele
   tts           : ElevenLabs TTS (metin -> mp3)
 
 Örnek:
   python3 KodGozcu_all.py review-grok app.py
   git diff | python3 KodGozcu_all.py review-grok --diff
+  python3 KodGozcu_all.py review-gemini app.py
+  git diff | python3 KodGozcu_all.py review-gemini --diff
   python3 KodGozcu_all.py review-claude --diff < diff.txt
   python3 KodGozcu_all.py tts "Merhaba" --out out.mp3
 """
@@ -98,6 +101,37 @@ def cmd_review_claude(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review_gemini(args: argparse.Namespace) -> int:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("HATA: GEMINI_API_KEY yok.", file=sys.stderr)
+        return 2
+    base_url = os.getenv(
+        "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
+    ).rstrip("/")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    content = read_input(args.file, args.diff).strip()[:120000]
+    if not content:
+        print("Boş girdi.", file=sys.stderr)
+        return 2
+    try:
+        from openai import OpenAI
+    except Exception:
+        print("Kur: pip install openai", file=sys.stderr)
+        return 2
+    client = OpenAI(api_key=api_key, base_url=base_url)
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": SYSTEM_REVIEW},
+            {"role": "user", "content": f"Kod/diff:\n\n```\n{content}\n```"},
+        ],
+        temperature=0.2,
+    )
+    print((resp.choices[0].message.content or "").strip())
+    return 0
+
+
 def cmd_tts(args: argparse.Namespace) -> int:
     api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
     if not api_key:
@@ -153,6 +187,11 @@ def main() -> int:
     g.add_argument("file", nargs="?")
     g.add_argument("--diff", action="store_true")
     g.set_defaults(func=cmd_review_grok)
+
+    gm = sub.add_parser("review-gemini", help="Google Gemini ile incele")
+    gm.add_argument("file", nargs="?")
+    gm.add_argument("--diff", action="store_true")
+    gm.set_defaults(func=cmd_review_gemini)
 
     c = sub.add_parser("review-claude", help="Anthropic Claude ile incele")
     c.add_argument("file", nargs="?")
