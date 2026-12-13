@@ -64,6 +64,11 @@ python KodGozcu_all.py review-gemini app.py
 python KodGozcu_all.py review-claude --diff < diff.txt
 ```
 
+## GUI (app.py)
+
+`python app.py` ile açılır. Üstteki **Sağlayıcı** menüsünden **Groq** veya **Gemini** seçin; model
+listesi ve anahtar alanı (`GROQ_API_KEY` / `GEMINI_API_KEY`) buna göre güncellenir.
+
 ## Web / deneysel
 
 - `server.py` + `index.html` / `app.js`: basit web arayüzü.

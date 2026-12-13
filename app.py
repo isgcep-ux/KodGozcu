@@ -22,6 +22,32 @@ MAX_FILE_CHARS = 12000
 MAX_TOOL_ROUNDS = 8
 SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
 
+PROVIDERS = {
+    "Groq": {
+        "env": "GROQ_API_KEY",
+        "base_url": None,
+        "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"],
+        "default": "openai/gpt-oss-120b",
+    },
+    "Gemini": {
+        "env": "GEMINI_API_KEY",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "models": ["gemini-2.5-flash", "gemini-2.5-pro"],
+        "default": "gemini-2.5-flash",
+    },
+}
+
+
+def build_client(provider, key):
+    if provider == "Gemini":
+        try:
+            from openai import OpenAI
+        except ImportError as exc:
+            raise RuntimeError("openai paketi yok. Kur: pip install openai") from exc
+        return OpenAI(api_key=key, base_url=PROVIDERS["Gemini"]["base_url"])
+    return Groq(api_key=key)
+
+
 TOOLS = [
     {
         "type": "function",
@@ -277,8 +303,14 @@ def main(page: ft.Page):
 
     messages = []
 
+    provider = ft.Dropdown(
+        label="Sağlayıcı",
+        value="Groq",
+        options=[ft.dropdown.Option(name) for name in PROVIDERS],
+        width=140,
+    )
     api_key = ft.TextField(
-        label="GROQ_API_KEY",
+        label="API anahtarı (GROQ_API_KEY)",
         password=True,
         can_reveal_password=True,
         value=os.environ.get("GROQ_API_KEY", ""),
@@ -286,14 +318,22 @@ def main(page: ft.Page):
     )
     model = ft.Dropdown(
         label="Model",
-        value="openai/gpt-oss-120b",
-        options=[
-            ft.dropdown.Option("openai/gpt-oss-120b"),
-            ft.dropdown.Option("openai/gpt-oss-20b"),
-            ft.dropdown.Option("llama-3.3-70b-versatile"),
-        ],
+        value=PROVIDERS["Groq"]["default"],
+        options=[ft.dropdown.Option(m) for m in PROVIDERS["Groq"]["models"]],
         width=260,
     )
+
+    def switch_provider(e=None):
+        info = PROVIDERS[provider.value or "Groq"]
+        model.options = [ft.dropdown.Option(m) for m in info["models"]]
+        model.value = info["default"]
+        api_key.label = f"API anahtarı ({info['env']})"
+        env_key = os.environ.get(info["env"], "")
+        if env_key:
+            api_key.value = env_key
+        page.update()
+
+    provider.on_change = switch_provider
     domains = ft.TextField(
         label="İzin verilen siteler (virgülle)",
         value=DEFAULT_DOMAINS,
@@ -340,11 +380,13 @@ def main(page: ft.Page):
 
     def send(e=None):
         text = (prompt.value or "").strip()
-        key = (api_key.value or "").strip() or os.environ.get("GROQ_API_KEY", "")
+        provider_name = provider.value or "Groq"
+        info = PROVIDERS[provider_name]
+        key = (api_key.value or "").strip() or os.environ.get(info["env"], "")
         if not text:
             return
         if not key:
-            status.value = "GROQ_API_KEY gerekli."
+            status.value = f"{info['env']} gerekli."
             page.update()
             return
 
@@ -362,13 +404,13 @@ def main(page: ft.Page):
         page.update()
 
         try:
-            client = Groq(api_key=key)
+            client = build_client(provider_name, key)
             for _ in range(MAX_TOOL_ROUNDS):
                 api_messages = [
                     {"role": "system", "content": system_prompt(allowed, web_ok, code_ok)}
                 ] + messages
                 kwargs = {
-                    "model": model.value or "openai/gpt-oss-120b",
+                    "model": model.value or info["default"],
                     "messages": api_messages,
                     "temperature": 0.4,
                 }
@@ -437,7 +479,7 @@ def main(page: ft.Page):
     clear_btn = ft.TextButton("Temizle", on_click=clear)
 
     page.add(
-        ft.Row([api_key, model], wrap=True),
+        ft.Row([provider, api_key, model], wrap=True),
         ft.Row([domains], wrap=True),
         ft.Row([web_check, code_check, clear_btn], wrap=True),
         ft.Container(
